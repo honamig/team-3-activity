@@ -1,31 +1,34 @@
-import type { Product } from "./types.mts";
-import { getLocalStorage, setLocalStorage } from "./utils.mts";
+import type { CartItem, Product } from "./types.mts";
+import { setLocalStorage } from "./utils.mts";
+import { getCart, productToCartItem } from "./cart.mts";
 import { findProductById } from "./productData.mts";
 
 function addProductToCart(product: Product) {
-  const cart = getLocalStorage("so-cart") || [];
-  cart.push(product);
-  setLocalStorage("so-cart", cart);
+  const item: CartItem = productToCartItem(product);
+  const color = document.querySelector<HTMLSelectElement>("#productColor")?.value;
+  item.productColor = product.colors?.find((option) => option.colorCode === color);
+  item.productSize = document.querySelector<HTMLSelectElement>("#productSize")?.value;
+  item.productZipper = document.querySelector<HTMLSelectElement>("#productZipper")?.value;
 
-  // Update the cart number immediately.
+  const cart = getCart();
+  const existing = cart.find((entry) =>
+    entry.productId === item.productId &&
+    entry.productColor?.colorCode === item.productColor?.colorCode &&
+    entry.productSize === item.productSize &&
+    entry.productZipper === item.productZipper,
+  );
+  if (existing) existing.quantity += 1;
+  else cart.push(item);
+  setLocalStorage("so-cart", cart);
   window.dispatchEvent(new Event("cart-updated"));
 }
 
-// add to cart button event handler
 async function addToCartHandler(e: Event) {
-  const target = e.target as HTMLButtonElement;
+  const target = e.currentTarget as HTMLButtonElement;
   if (target.dataset.id) {
     const product = await findProductById(target.dataset.id);
     addProductToCart(product);
   }
 }
 
-
-
-
-// add listener to Add to Cart button
-document
-  .getElementById("addToCart")
-  ?.addEventListener("click", addToCartHandler);
-
-
+document.getElementById("addToCart")?.addEventListener("click", addToCartHandler);

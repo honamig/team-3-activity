@@ -11,9 +11,9 @@ export function updateCartCount(): void {
     // get the saved cart. Use an empty array if nothing is saved.
     const cart = JSON.parse(localStorage.getItem("so-cart") || "[]");
 
-    // Each product in the cart array counts as one item.
+    // Count the quantities across all cart entries.
     if (Array.isArray(cart)) {
-      count = cart.length;
+      count = cart.reduce((sum, item) => sum + (item.quantity ?? 1), 0);
     }
   } catch {
     // if the saved cart data is invalid, show an empty cart.

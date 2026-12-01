@@ -67,8 +67,9 @@ export interface Brand {
 export interface User {
   _id?: string;
   email: string;
-  password: string;
-  name: string;
+  passwordHash: string;
+  firstName: string;
+  lastName: string;
   address?: Address;
   phoneNumbers?: PhoneNumber[];
   cart?: CartItem[];
@@ -76,61 +77,77 @@ export interface User {
   modifiedAt: Date;
 }
 
+export interface UserStore {
+  isLoggedIn: boolean;
+  user?: {
+    name: string;
+    email: string;
+    _id: string;
+  };
+  token: string;
+}
+
+export const USStates = [
+  "AL",
+  "AK",
+  "AZ",
+  "AR",
+  "CA",
+  "CO",
+  "CT",
+  "DE",
+  "DC",
+  "FL",
+  "GA",
+  "HI",
+  "ID",
+  "IL",
+  "IN",
+  "IA",
+  "KS",
+  "KY",
+  "LA",
+  "ME",
+  "MD",
+  "MA",
+  "MI",
+  "MN",
+  "MS",
+  "MO",
+  "MT",
+  "NE",
+  "NV",
+  "NH",
+  "NJ",
+  "NM",
+  "NY",
+  "NC",
+  "ND",
+  "OH",
+  "OK",
+  "OR",
+  "PA",
+  "RI",
+  "SC",
+  "SD",
+  "TN",
+  "TX",
+  "UT",
+  "VT",
+  "VA",
+  "WA",
+  "WV",
+  "WI",
+  "WY",
+] as const;
+
+export type USState = (typeof USStates)[number];
+
 export interface Address {
   street: string;
+  street2?: string;
   city: string;
-  state:
-    | "AL"
-    | "AK"
-    | "AZ"
-    | "AR"
-    | "CA"
-    | "CO"
-    | "CT"
-    | "DE"
-    | "DC"
-    | "FL"
-    | "GA"
-    | "HI"
-    | "ID"
-    | "IL"
-    | "IN"
-    | "IA"
-    | "KS"
-    | "KY"
-    | "LA"
-    | "ME"
-    | "MD"
-    | "MA"
-    | "MI"
-    | "MN"
-    | "MS"
-    | "MO"
-    | "MT"
-    | "NE"
-    | "NV"
-    | "NH"
-    | "NJ"
-    | "NM"
-    | "NY"
-    | "NC"
-    | "ND"
-    | "OH"
-    | "OK"
-    | "OR"
-    | "PA"
-    | "RI"
-    | "SC"
-    | "SD"
-    | "TN"
-    | "TX"
-    | "UT"
-    | "VT"
-    | "VA"
-    | "WA"
-    | "WV"
-    | "WI"
-    | "WY";
+  state: USState;
   zipCode: string;
   country: string;
 }
@@ -148,15 +165,38 @@ export interface CartItem {
   productImageSrc: string;
   productUrl: string;
   productCategory: string;
-  productColor: Color;
-  productSize: string;
+  productColor?: Color;
+  productSize?: string;
+  productZipper?: string;
+  quantity: number;
+}
+
+// Fields sent in the checkout FormData.
+export interface Checkout {
+  userId: string;
+  firstName: string;
+  lastName: string;
+  street: string;
+  street2: string;
+  city: string;
+  usState: string;
+  postalCode: string;
+  country: string;
+  cardNumber: string;
+  expiration: string;
+  securityCode: string;
+  cartItems: string; // JSON-serialized CartItem[]
+  totalPrice: string;
+  taxAmount: string;
+  shippingCost: string;
 }
 
 // Order schema
 export interface Order {
   _id: string;
   userId: string;
-  name: string;
+  firstName: string;
+  lastName: string;
   status: "pending" | "processing" | "shipped" | "delivered";
   cardNumber: string;
   cardExpiration: string;
