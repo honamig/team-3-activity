@@ -108,6 +108,10 @@
       },
       body: formData,
     });
+    if (response.status === 401 || response.status === 403) {
+      window.location.href = "/login";
+      return;
+    }
     const success = response.ok;
     if (!success) {
       throw new Error(`${response.status} Error: ${response.statusText}`);
