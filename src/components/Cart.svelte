@@ -1,11 +1,13 @@
 <script lang="ts">
   import { onMount } from "svelte";
-  import type { Product } from "../js/types.mts";
-  import { getLocalStorage, setLocalStorage } from "../js/utils.mts";
+  import type { CartItem } from "../js/types.mts";
+  import { setLocalStorage } from "../js/utils.mts";
 
-  let { onCartChange }: { onCartChange?: (items: Product[]) => void } =
+  import { getCart } from "../js/cart.mts";
+
+  let { onCartChange }: { onCartChange?: (items: CartItem[]) => void } =
     $props();
-  let cartItems: Product[] = $state([]);
+  let cartItems: CartItem[] = $state([]);
 
   function saveCart() {
     setLocalStorage("so-cart", cartItems);
@@ -13,10 +15,10 @@
     window.dispatchEvent(new Event("cart-updated"));
   }
 
-  function updateQuantity(productId: string, change: number) {
+  function updateQuantity(index: number, change: number) {
     cartItems = cartItems
-      .map((item) =>
-        item.id === productId
+      .map((item, itemIndex) =>
+        itemIndex === index
           ? { ...item, quantity: (item.quantity ?? 1) + change }
           : item,
       )
@@ -25,40 +27,40 @@
     saveCart();
   }
 
-  function removeFromCart(productId: string) {
-    cartItems = cartItems.filter((item) => item.id !== productId);
+  function removeFromCart(index: number) {
+    cartItems = cartItems.filter((_, itemIndex) => itemIndex !== index);
     saveCart();
   }
 
   onMount(() => {
-    cartItems = getLocalStorage("so-cart") ?? [];
+    cartItems = getCart();
     onCartChange?.(cartItems);
   });
 </script>
 
 <ul class="product-list">
-  {#each cartItems as item}
+  {#each cartItems as item, index}
     <li class="cart-card">
-      <a href="/products/{item.id}" class="cart-card__image">
-        <img src={item.images.primaryMedium} alt={item.name} />
+      <a href="{item.productUrl}" class="cart-card__image">
+        <img src={item.productImageSrc} alt={item.productName} />
       </a>
-      <a href="/products/{item.id}" class="cart-card__name" title={item.name}>
-        <h2 class="card__name">{item.name}</h2>
+      <a href="{item.productUrl}" class="cart-card__name" title={item.productName}>
+        <h2 class="card__name">{item.productName}</h2>
       </a>
-      <p class="cart-card__color">Color: {item.colors[0].colorName}</p>
+      <p class="cart-card__color">{[item.productColor?.colorName, item.productSize, item.productZipper].filter(Boolean).join(" · ")}</p>
 
       <div class="cart-card__quantity">
         <button
           type="button"
           class="decrease-qty-btn"
-          onclick={() => updateQuantity(item.id, -1)}
+          onclick={() => updateQuantity(index, -1)}
           aria-label="Decrease quantity">−</button
         >
         <span>Qty: {item.quantity ?? 1}</span>
         <button
           type="button"
           class="increase-qty-btn"
-          onclick={() => updateQuantity(item.id, 1)}
+          onclick={() => updateQuantity(index, 1)}
           aria-label="Increase quantity">+</button
         >
       </div>
@@ -66,8 +68,8 @@
       <button
         type="button"
         class="remove-cart-item-btn"
-        onclick={() => removeFromCart(item.id)}
-        aria-label="Remove {item.name} from cart">X</button
+        onclick={() => removeFromCart(index)}
+        aria-label="Remove {item.productName} from cart">X</button
       >
     </li>
   {/each}

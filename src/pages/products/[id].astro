@@ -43,7 +43,27 @@ const title = product.data.name;
        <DiscountTag product={product.data} />
     </p>
 
-    <p class="product__color">Color: {product.data.colors[0].colorName}</p>
+    {product.data.colors?.length > 0 && (
+      <div><label for="productColor">Color</label>
+        <select id="productColor">
+          {product.data.colors.map((color) => <option value={color.colorCode}>{color.colorName}</option>)}
+        </select>
+      </div>
+    )}
+    {product.data.sizesAvailable?.size?.length > 0 && (
+      <div><label for="productSize">Size</label>
+        <select id="productSize">
+          {product.data.sizesAvailable.size.map((size) => <option value={size}>{size}</option>)}
+        </select>
+      </div>
+    )}
+    {product.data.sizesAvailable?.zipper?.length > 0 && (
+      <div><label for="productZipper">Zipper</label>
+        <select id="productZipper">
+          {product.data.sizesAvailable.zipper.map((zipper) => <option value={zipper}>{zipper}</option>)}
+        </select>
+      </div>
+    )}
 
     <p class="product__description">
       {product.data.description}

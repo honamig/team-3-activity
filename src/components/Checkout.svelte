@@ -1,9 +1,10 @@
 <script lang="ts">
   import { onMount } from "svelte";
-  import type { Product, UserStore, USState } from "../js/types.mts";
+  import type { Checkout, CartItem, UserStore, USState } from "../js/types.mts";
   import { USStates } from "../js/types.mts";
   import { getLocalStorage } from "../js/utils.mts";
   import Cart from "./Cart.svelte";
+  import { getCart } from "../js/cart.mts";
   import type { FormEventHandler } from "svelte/elements";
   import Alert from "./Alert.svelte";
 
@@ -24,7 +25,7 @@
   let securityCode = $state("");
   let cardDigits = $derived(cardNumber.replace(/\D/g, ""));
   let [expirationMonth, expirationYear] = $derived(expiration.split("/"));
-  let cartItems: Product[] = $state([]);
+  let cartItems: CartItem[] = $state([]);
   let subtotal = $derived(
     cartItems.reduce(
       (sum, item) => sum + item.finalPrice * (item.quantity ?? 1),
@@ -95,6 +96,10 @@
     let formData = new FormData(form);
     formData.set("cardNumber", cardDigits);
     formData.append("cartItems", JSON.stringify(cartItems));
+    formData.append("userId", userStore.user!._id);
+    formData.append("taxAmount", taxes.toString());
+    formData.append("shippingCost", shipping.toString());
+    formData.append("totalPrice", total.toString());
     console.log(formData);
     const response = await fetch(`${baseUrl}checkout`, {
       method: "POST",
@@ -121,7 +126,7 @@
     if (user.name) {
       nameList = user.name.split(" ");
     }
-    cartItems = getLocalStorage("so-cart");
+    cartItems = getCart();
     if (cartItems.length < 1) {
       window.location.href = "/product-list";
       throw new Error("No items in cart");
